@@ -1,0 +1,19 @@
+{
+  "name": "realtimekit-astro-ssr-repro",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "astro build",
+    "start": "node dist/server/entry.mjs"
+  },
+  "dependencies": {
+    "@astrojs/node": "8.3.4",
+    "@astrojs/react": "3.6.3",
+    "@cloudflare/realtimekit-react-ui": "2.1.0",
+    "@types/react": "18.3.32",
+    "@types/react-dom": "18.3.7",
+    "astro": "4.16.18",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  }
+}

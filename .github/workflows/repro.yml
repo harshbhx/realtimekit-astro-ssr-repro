@@ -1,0 +1,59 @@
+name: repro
+
+# Heavy work lives here, not on a laptop. Trigger it with "Run workflow" or push.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  # Green here means: the bug reproduced as described in the README.
+  # If it ever turns red, the package or the toolchain changed and the README needs a look.
+  reproduce-bug:
+    name: "bug reproduces (astro ${{ matrix.stack }})"
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        stack: [pinned, latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+        if: matrix.stack == 'pinned'
+      - name: Install the latest Astro, @astrojs/react and @astrojs/node instead of the pinned ones
+        if: matrix.stack == 'latest'
+        run: npm install --no-save astro@latest @astrojs/react@latest @astrojs/node@latest
+      - run: ./scripts/check.sh expect-fail
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reproduce-bug-${{ matrix.stack }}-logs
+          path: "*.log\n*.html\nimport.err"
+
+  # Green here means: same project, same versions, works after the script from PR #192
+  # is applied to the installed package.
+  with-pr-192-fix:
+    name: "works with PR #192 script (astro ${{ matrix.stack }})"
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        stack: [pinned, latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+        if: matrix.stack == 'pinned'
+      - name: Install the latest Astro, @astrojs/react and @astrojs/node instead of the pinned ones
+        if: matrix.stack == 'latest'
+        run: npm install --no-save astro@latest @astrojs/react@latest @astrojs/node@latest
+      - run: ./scripts/apply-fix.sh
+      - run: ./scripts/check.sh expect-pass
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: with-fix-${{ matrix.stack }}-logs
+          path: "*.log\n*.html\nimport.err"
